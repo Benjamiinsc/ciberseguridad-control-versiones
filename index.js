@@ -8,10 +8,14 @@ app.get('/', (req, res) => {
 });
 
 app.get('/usuario/:id', (req, res) => {
-  // VULNERABILIDAD INTENCIONAL: SQL Injection
-  const query = "SELECT * FROM usuarios WHERE id = " + req.params.id;
-  db.query(query, () => {});
-  res.json({ query });
+  // SEGURO: validar el dato y usar consulta parametrizada
+  const userId = parseInt(req.params.id, 10);
+  if (isNaN(userId)) {
+    return res.status(400).json({ error: 'ID inválido' });
+  }
+  const query = "SELECT * FROM usuarios WHERE id = ?";
+  db.query(query, [userId], () => {});
+  res.json({ query, params: [userId] });
 });
 
 const PORT = process.env.PORT || 3000;
