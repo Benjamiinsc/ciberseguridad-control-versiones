@@ -1,6 +1,8 @@
 const express = require('express');
 const mysql = require('mysql2');
+const rateLimit = require('express-rate-limit');
 const app = express();
+app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }));
 const db = mysql.createConnection({ host: 'localhost' });
 
 app.get('/', (req, res) => {
